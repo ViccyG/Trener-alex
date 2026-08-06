@@ -987,6 +987,7 @@ function ProgressBar({
 // ════════════════════════════════════════════
 function App() {
   const [tab, setTab] = useState("today");
+  const [startWeightInput, setStartWeightInput] = useState("");
   const [moreView, setMoreView] = useState(null); // photo|sleep|water within "more"
 
   const [weightLog, setWeightLog] = useState(() => load("pt_weight", []));
@@ -1372,6 +1373,50 @@ function App() {
   const streak = calcStreak();
   const tabs = [["today", "I dag"], ["plan", "Trening"], ["food", "Mat"], ["lifts", "Løft"], ["coach", "Coach"], ["more", "Mer"]];
   const dayNames = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"];
+  // Første gang: be Alexander skrive inn startvekten sin
+  if (weightLog.length === 0) {
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        minHeight: "100vh",
+        background: `radial-gradient(ellipse 90% 50% at 50% 0%, ${C.bg2} 0%, ${C.bg} 55%)`,
+        color: C.ink,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px",
+        paddingTop: "env(safe-area-inset-top)",
+        textAlign: "center"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: { fontSize: "40px", marginBottom: "12px" }
+    }, "💪"), /*#__PURE__*/React.createElement("div", {
+      style: { fontSize: "24px", fontWeight: "800", fontFamily: FONT_DISPLAY, marginBottom: "8px" }
+    }, "Hei Alexander!"), /*#__PURE__*/React.createElement("div", {
+      style: { fontSize: "14px", color: C.ink2, lineHeight: 1.6, marginBottom: "24px", maxWidth: "300px" }
+    }, "Velkommen til treneren din. For å komme i gang, skriv inn hva du veier nå:"), /*#__PURE__*/React.createElement("div", {
+      style: { display: "flex", gap: "8px", alignItems: "center", marginBottom: "16px" }
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "number",
+      inputMode: "decimal",
+      value: startWeightInput,
+      onChange: e => setStartWeightInput(e.target.value),
+      placeholder: "0.0",
+      style: { width: "110px", background: C.panel, border: `1px solid ${C.line}`, borderRadius: "12px", padding: "14px", color: C.ink, fontSize: "22px", fontWeight: "700", textAlign: "center", fontFamily: FONT_MONO }
+    }), /*#__PURE__*/React.createElement("span", {
+      style: { fontSize: "18px", color: C.dim, fontWeight: "600" }
+    }, "kg")), /*#__PURE__*/React.createElement("button", {
+      className: "ptbtn",
+      onClick: () => {
+        const w = parseFloat((startWeightInput || "").replace(",", "."));
+        if (!w || w < 30 || w > 250) { return; }
+        setWeightLog([{ date: todayStr(), kg: +w.toFixed(1) }]);
+      },
+      style: { background: `linear-gradient(135deg, ${C.blue}, ${C.teal})`, border: "none", color: "#04121a", borderRadius: "12px", padding: "14px 32px", fontSize: "15px", fontWeight: "700", cursor: "pointer", boxShadow: `0 8px 20px -6px ${C.blue}88` }
+    }, "Kom i gang →"), /*#__PURE__*/React.createElement("div", {
+      style: { fontSize: "11px", color: C.dim, marginTop: "18px", maxWidth: "280px", lineHeight: 1.5 }
+    }, "Du kan endre vekten når som helst senere. Har du brukt appen før på en annen telefon? Trykk skyknappen ☁️ etterpå for å hente dataene dine."));
+  }
   return /*#__PURE__*/React.createElement("div", {
     style: {
       minHeight: "100vh",
@@ -4073,7 +4118,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.c
     if(document.getElementById("syncFab")) return;
     var fab=document.createElement("button");
     fab.id="syncFab";
-    fab.style.cssText="position:fixed;right:14px;bottom:86px;z-index:9999;width:46px;height:46px;border-radius:50%;border:1px solid rgba(47,224,200,0.4);background:rgba(16,19,26,0.92);backdrop-filter:blur(8px);color:#2fe0c8;font-size:20px;cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;";
+    fab.style.cssText="position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom, 0px));z-index:99999;width:52px;height:52px;border-radius:50%;border:2px solid rgba(47,224,200,0.6);background:rgba(16,19,26,0.96);backdrop-filter:blur(8px);color:#2fe0c8;font-size:24px;cursor:pointer;box-shadow:0 8px 24px -4px rgba(0,0,0,0.7),0 0 16px -4px rgba(47,224,200,0.4);display:flex;align-items:center;justify-content:center;";
     var span=document.createElement("span"); span.id="syncBadge"; span.textContent = getSyncPin()? "☁︎":"☁"; span.style.color = getSyncPin()? "#2fe0c8":"#5c6678";
     fab.appendChild(span);
     fab.onclick=function(){
